@@ -4,7 +4,7 @@ import sys
 from historico import URL, clasificacion
 
 
-def dibujar(ruta, referencia, filas):
+def dibujar(ruta, referencia, filas, pie):
     from PIL import Image, ImageDraw, ImageFont
 
     normal, negrita = ("Arial.ttf", "Arial Bold.ttf") if sys.platform == "darwin" else (
@@ -15,7 +15,8 @@ def dibujar(ruta, referencia, filas):
     marca = ImageFont.truetype(negrita, 40)
     blanco, gris, linea = "#f4f4f6", "#aaadb8", "#32343e"
     podio = {1: "#f6ce77", 2: "#c5cfdf", 3: "#dfa17c"}
-    imagen = Image.new("RGB", (1200, 248 + 92 * max(1, len(filas))), "#191a20")
+    alto = 248 + 92 * max(1, len(filas))
+    imagen = Image.new("RGB", (1200, alto + (76 if pie else 0)), "#191a20")
     lienzo = ImageDraw.Draw(imagen)
 
     def texto(x, y, valor, fuente, color=blanco, ancla="lm"):
@@ -46,6 +47,12 @@ def dibujar(ruta, referencia, filas):
         texto(868, y, bpb, marca, ancla="rm")
         color = gris if mejora == "0,00%" else "#79dfac" if mejora.startswith("+") else "#ff8c90"
         texto(1152, y, mejora, dato, color, "rm")
+    if pie:
+        inicio = alto - 28
+        degradado = Image.linear_gradient("L").resize((1200, imagen.height - inicio))
+        imagen.paste("#090a10", (0, inicio, 1200, imagen.height), degradado)
+        texto(600, inicio + 36, pie, etiqueta, gris, "mm")
+        lienzo.line([(587, inicio + 68), (600, inicio + 78), (613, inicio + 68)], fill=gris, width=3)
     imagen.save(ruta)
 
 
@@ -53,18 +60,22 @@ def discord(envios, ruta):
     base = envios["baseline"]["ponderado"]
     referencia = f"Referencia {base:.4f} BPB".replace(".", ",")
     filas = []
-    for puesto, autor, d in clasificacion(envios)[:20]:
+    tabla = clasificacion(envios)
+    for puesto, autor, d in tabla[:10]:
         bpb = d["ponderado"]
         mejora = round((1 - bpb / base) * 100, 2)
         porcentaje = f"{mejora:+.2f}%".replace(".", ",") if mejora else "0,00%"
         filas.append((puesto, autor, f"{bpb:.4f}".replace(".", ","), porcentaje))
-    dibujar(ruta, referencia, filas)
+    pie = f"{len(filas)} de {len(tabla)} participantes" if len(tabla) > len(filas) else ""
+    dibujar(ruta, referencia, filas, pie)
     alt = [f"Minigolfo. {referencia}. Gana el BPB más bajo."]
     for puesto, autor, bpb, mejora in filas:
         fila = f"{puesto}. {autor}  {bpb}  {mejora}"
         if len("\n".join(alt + [fila])) > 1024:
             break
         alt.append(fila)
+    if pie:
+        alt.append(pie)
     if not filas:
         alt.append("Todavía no hay marcas válidas.")
     return {

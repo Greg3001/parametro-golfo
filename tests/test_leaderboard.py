@@ -174,9 +174,17 @@ class HistoricoTest(unittest.TestCase):
             self.agregar(f"2027-S01/prueba{i}", [f"user{i}"], 1 + i/100, 100+i)
         mensaje = self.mensaje()
         alt = mensaje["attachments"][0]["description"]
-        self.assertIn("20. user19", alt)
-        self.assertNotIn("21. user20", alt)
+        self.assertIn("10. user9", alt)
+        self.assertNotIn("11. user10", alt)
+        self.assertIn("10 de 25 participantes", alt)
         self.assertIn("LEADERBOARD.md", mensaje["content"])
+
+    def test_discord_solo_indica_continuacion_si_quedan_personas(self):
+        for i in range(10):
+            self.agregar(f"2027-S01/prueba{i}", [f"user{i}"], 1 + i/100, 100+i)
+        self.assertNotIn("participantes", self.mensaje()["attachments"][0]["description"])
+        self.agregar("2027-S01/otra", ["user0", "extra"], 1.2, 110)
+        self.assertIn("10 de 11 participantes", self.mensaje()["attachments"][0]["description"])
 
     def test_discord_vacio_y_nombres_largos(self):
         self.assertIn("Todavía no hay marcas", self.mensaje()["attachments"][0]["description"])
