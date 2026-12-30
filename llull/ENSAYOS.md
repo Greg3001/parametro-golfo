@@ -1,0 +1,49 @@
+# Resultados de los ensayos
+
+Evaluación oficial (`evaluar_ejecucion.py`: lm-eval, `max_length=1000`, FP32). BPB por lengua y ponderado (0,4 ES + 0,2 CA + 0,2 GL + 0,2 EU).
+
+- `bake_*`: ensayo al 20 % del cómputo. `u100k` = 100.000 filas únicas repetidas hasta el 20 % (regla de 500k proporcional). Los `bake_a3_*` y `bake_1b_*` usan 100.000 filas en una pasada.
+- `machado_s10*`: `machado` completo con 1.888.000 filas únicas (Datos ampliados). `full500k_ref_s101`: `machado` completo con 500.000 filas únicas repetidas.
+- `llull_s101_ck*`: run completo de llull (alberti-v3 con tablas de 720.896).
+
+| Ejecución | Corte | ES | CA | GL | EU | Ponderado | Override | Argumentos extra |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| `bake_1b_lrp004_s101` | ck_100 | 1,2830 | 1,4029 | 1,4894 | 1,6013 | 1,4119 | `{"lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000 --lr-pairs 0.004` |
+| `bake_a3_1b_s101` | ck_100 | 1,2821 | 1,4029 | 1,4848 | 1,6026 | 1,4109 | `{"lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000` |
+| `bake_a3_1b_s102` | ck_100 | 1,5730 | 1,7046 | 1,7977 | 1,8739 | 1,7045 | `{"lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000 --seed 102` |
+| `bake_a3_engram_s101` | ck_100 | 1,3241 | 1,4390 | 1,5245 | 1,6384 | 1,4500 | `{"engram_layers": [1, 7, 13]}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000` |
+| `bake_a3_ref_s101` | ck_100 | 1,4097 | 1,5322 | 1,6293 | 1,7303 | 1,5422 | `{}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000` |
+| `bake_ademamix_s101` | ck_100 | 0,9825 | 1,0745 | 1,1351 | 1,2304 | 1,0810 | `{}` | `--ademamix` |
+| `bake_d1024lm_u100k_s101` | ck_100 | 1,1032 | 1,2159 | 1,2735 | 1,3891 | 1,2170 | `{"hidden_size": 1024, "attn_dim": 1024, "intermediate_size": 3968, "lex_v4_buckets": 65536, "moe_experts": 16}` | `--max-rows 93824 --micro 8 --unique-rows 100000` |
+| `bake_d448_u100k_s101` | ck_100 | 1,0214 | 1,1392 | 1,2088 | 1,3404 | 1,1462 | `{"hidden_size": 448, "attn_dim": 384, "intermediate_size": 1728}` | `--max-rows 258560 --micro 32 --unique-rows 100000` |
+| `bake_d512_u100k_s101` | ck_100 | 1,0072 | 1,1138 | 1,1799 | 1,2918 | 1,1200 | `{"hidden_size": 512, "attn_dim": 512, "intermediate_size": 1984}` | `--max-rows 217088 --micro 32 --unique-rows 100000` |
+| `bake_d512_wd05_u100k_s101` | ck_100 | 1,0079 | 1,1153 | 1,1800 | 1,2931 | 1,1208 | `{"hidden_size": 512, "attn_dim": 512, "intermediate_size": 1984}` | `--max-rows 217088 --micro 32 --wd-matrix 0.05 --unique-rows 100000` |
+| `bake_d640_u100k_s101` | ck_100 | 1,0215 | 1,1259 | 1,1900 | 1,2967 | 1,1311 | `{"hidden_size": 640, "attn_dim": 640, "intermediate_size": 2432}` | `--max-rows 166912 --micro 32 --unique-rows 100000` |
+| `bake_d768_u100k_s101` | ck_100 | 1,0409 | 1,1483 | 1,2086 | 1,3136 | 1,1505 | `{"hidden_size": 768, "attn_dim": 768, "intermediate_size": 2944}` | `--max-rows 133888 --micro 32 --unique-rows 100000` |
+| `bake_d896lm_u100k_s101` | ck_100 | 1,0807 | 1,1903 | 1,2494 | 1,3592 | 1,1920 | `{"hidden_size": 896, "attn_dim": 896, "intermediate_size": 3392, "lex_v4_buckets": 65536, "moe_experts": 16}` | `--max-rows 111104 --micro 32 --unique-rows 100000` |
+| `bake_engram159_s101` | ck_100 | 0,9502 | 1,0375 | 1,0945 | 1,1838 | 1,0433 | `{"engram_layers": [1, 5, 9]}` | `` |
+| `bake_engram159_u100k_s101` | ck_100 | 1,1134 | 1,3066 | 1,4001 | 1,5806 | 1,3028 | `{"engram_layers": [1, 5, 9]}` | `--unique-rows 100000` |
+| `bake_g8_u100k_s101` | ck_100 | 1,0825 | 1,2637 | 1,3490 | 1,5274 | 1,2610 | `{"moe_experts": 128, "moe_topk": 8, "moe_expert_dim": 96}` | `--unique-rows 100000` |
+| `bake_la075_s101` | ck_100 | 0,9547 | 1,0397 | 1,0985 | 1,1860 | 1,0467 | | |
+| `bake_llull0_s101` | ck_100 | 1,4179 | 1,5411 | 1,6292 | 1,7309 | 1,5474 | `{"engram_layers": [1, 7, 13], "lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 100000 --batch 50 --micro 25 --unique-rows 100000` |
+| `bake_machado_s101` | ck_100 | 0,9519 | 1,0384 | 1,0979 | 1,1863 | 1,0453 | | |
+| `bake_ngram234_s101` | ck_100 | 0,9649 | 1,0605 | 1,1157 | 1,2139 | 1,0640 | `{"ngram_orders": [2, 3, 4], "ngram_buckets": [16384, 16777213, 33554393]}` | `--ngram-files 2:/workspace/ngram/ngram_o2.npz,3:/workspace/ngram/ngram_o3.npz,4:/workspace/ngram_hi/ngram_o4.npz` |
+| `bake_ref_fix_s101` | ck_100 | 0,9516 | 1,0383 | 1,0967 | 1,1869 | 1,0450 | `{}` | `` |
+| `bake_ref_u100k_s101` | ck_100 | 1,0860 | 1,2617 | 1,3461 | 1,5203 | 1,2600 | `{}` | `--unique-rows 100000` |
+| `bake_wd05_u100k_s101` | ck_100 | 1,0839 | 1,2567 | 1,3393 | 1,5145 | 1,2557 | `{}` | `--wd-matrix 0.05 --unique-rows 100000` |
+| `full500k_ref_s101` | ck_010 | 1,0112 | 1,1270 | 1,1804 | 1,2878 | 1,1235 | | |
+| `full500k_ref_s101` | ck_025 | 0,9269 | 1,0240 | 1,0787 | 1,1696 | 1,0252 | | |
+| `full500k_ref_s101` | ck_050 | 0,9025 | 0,9899 | 1,0483 | 1,1346 | 0,9956 | | |
+| `full500k_ref_s101` | ck_075 | 0,8964 | 0,9814 | 1,0419 | 1,1310 | 0,9894 | | |
+| `full500k_ref_s101` | ck_100 | 0,9023 | 1,0012 | 1,0647 | 1,1609 | 1,0063 | | |
+| `llull_s101_ck010` | ck_010 | 1,1048 | 1,2301 | 1,2881 | 1,4081 | 1,2272 | `{"lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 500000 --batch 50 --micro 25` |
+| `machado_s101` | ck_010 | 1,0114 | 1,1271 | 1,1799 | 1,2888 | 1,1237 | | |
+| `machado_s101` | ck_025 | 0,9273 | 1,0230 | 1,0786 | 1,1693 | 1,0251 | | |
+| `machado_s101` | ck_050 | 0,8937 | 0,9768 | 1,0314 | 1,1188 | 0,9829 | | |
+| `machado_s101` | ck_075 | 0,8739 | 0,9497 | 1,0036 | 1,0852 | 0,9572 | | |
+| `machado_s101` | ck_100 | 0,8601 | 0,9304 | 0,9853 | 1,0636 | 0,9399 | | |
+| `machado_s102` | ck_010 | 1,0114 | 1,1269 | 1,1793 | 1,2865 | 1,1231 | | |
+| `machado_s102` | ck_025 | 0,9271 | 1,0232 | 1,0778 | 1,1684 | 1,0247 | | |
+| `machado_s102` | ck_050 | 0,8929 | 0,9771 | 1,0315 | 1,1188 | 0,9826 | | |
+| `machado_s102` | ck_075 | 0,8729 | 0,9496 | 1,0039 | 1,0857 | 0,9570 | | |
+| `machado_s102` | ck_100 | 0,8594 | 0,9303 | 0,9850 | 1,0647 | 0,9398 | | |
