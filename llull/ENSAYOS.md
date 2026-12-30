@@ -1,10 +1,11 @@
 # Resultados de los ensayos
 
-Evaluación oficial (`evaluar_ejecucion.py`: lm-eval, `max_length=1000`, FP32). BPB por lengua y ponderado (0,4 ES + 0,2 CA + 0,2 GL + 0,2 EU).
+Evaluación oficial (`evaluar_ejecucion.py`: lm-eval, `max_length=1000`, FP32). BPB por lengua y ponderado (0,4 ES + 0,2 CA + 0,2 GL + 0,2 EU). Se actualiza a medida que terminan los runs.
 
-- `bake_*`: ensayo al 20 % del cómputo. `u100k` = 100.000 filas únicas repetidas hasta el 20 % (regla de 500k proporcional). Los `bake_a3_*` y `bake_1b_*` usan 100.000 filas en una pasada.
+- `bake_*`: ensayo al 20 % del cómputo. `u100k` = 100.000 filas únicas repetidas hasta el 20 %. Los `bake_a3_*` y `bake_1b_*` usan 100.000 filas en una pasada.
 - `machado_s10*`: `machado` completo con 1.888.000 filas únicas (Datos ampliados). `full500k_ref_s101`: `machado` completo con 500.000 filas únicas repetidas.
-- `llull_s101_ck*`: run completo de llull (alberti-v3 con tablas de 720.896).
+- `llull_s101`: run completo de alberti-v3 con tablas de 720.896 filas.
+- `v2_*`: runs completos sobre `machado-eco` (3 pasadas exactas a las filas 0..499.999). `v2_eco_ref` es eco sin cambios; el resto cambia lo que dice la columna Override.
 
 | Ejecución | Corte | ES | CA | GL | EU | Ponderado | Override | Argumentos extra |
 |---|---|---:|---:|---:|---:|---:|---|---|
@@ -36,7 +37,8 @@ Evaluación oficial (`evaluar_ejecucion.py`: lm-eval, `max_length=1000`, FP32). 
 | `full500k_ref_s101` | ck_050 | 0,9025 | 0,9899 | 1,0483 | 1,1346 | 0,9956 | | |
 | `full500k_ref_s101` | ck_075 | 0,8964 | 0,9814 | 1,0419 | 1,1310 | 0,9894 | | |
 | `full500k_ref_s101` | ck_100 | 0,9023 | 1,0012 | 1,0647 | 1,1609 | 1,0063 | | |
-| `llull_s101_ck010` | ck_010 | 1,1048 | 1,2301 | 1,2881 | 1,4081 | 1,2272 | `{"lex_v4_buckets": 720896}` | `--preset alberti_v3 --max-rows 500000 --batch 50 --micro 25` |
+| `llull_s101` | ck_010 | 1,1048 | 1,2301 | 1,2881 | 1,4081 | 1,2272 | `{"lex_v4_buckets": 720896}` | `` |
+| `llull_s101` | ck_025 | 0,9896 | 1,0991 | 1,1567 | 1,2633 | 1,0996 | `{"lex_v4_buckets": 720896}` | `` |
 | `machado_s101` | ck_010 | 1,0114 | 1,1271 | 1,1799 | 1,2888 | 1,1237 | | |
 | `machado_s101` | ck_025 | 0,9273 | 1,0230 | 1,0786 | 1,1693 | 1,0251 | | |
 | `machado_s101` | ck_050 | 0,8937 | 0,9768 | 1,0314 | 1,1188 | 0,9829 | | |
