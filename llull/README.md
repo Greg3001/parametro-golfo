@@ -11,6 +11,7 @@ Estado a 2026-12-30: el run completo de `llull` (alberti-v3 con tablas léxicas 
 | `alberti_v3/` | Código de `alberti-v3` (commit `140f9d5`) con mis parches. Con la receta de `llull` da los mismos logits, gradientes y grupos del optimizador que el original (`tests/`). |
 | `machado/` | Código de `machado` (Iznardo, #131) con los cambios que usé para estudiarlo bajo la regla de 500k: z_loss corregido, `--unique-rows`, `--cfg-override`, AdEMAMix, `lex_drop` y rama n-grama (`build_ngram.py`, apagada por defecto), más `gap_check.py` y `RESULTADOS.md`. |
 | `machado_eco/` | Código de `machado-eco` (commit `6559995`) con los mismos parches. Con su preset da los mismos logits, gradientes y grupos del optimizador que el original. |
+| `machado_eco2/` | `machado_eco/` más dropout léxico (`lex_drop`) y residual (`resid_drop`), apagados por defecto. Apagados, da los mismos logits, gradientes y grupos del optimizador que `machado-eco` original; en evaluación no cambian nada. |
 | `parches/` | Los scripts que aplican los parches sobre el código original. |
 | `scripts/` | Cola de ensayos para 4 GPUs, lanzadores de ensayos y runs completos, evaluación y subida por checkpoint a Hugging Face, chequeo de memorización (`machado/gap_check.py`). |
 | `tests/` | Prueba de equivalencia entre el código original y el parcheado. |
