@@ -31,12 +31,14 @@ def corpus(rank):
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
                 raise ValueError("El parquet no coincide con la revisión oficial")
-    table = pq.read_table(path, columns=["tokens", "lang"])
+    table = pq.read_table(path, columns=["tokens", "lang", "source"])
     rows = table["tokens"].combine_chunks().flatten().to_numpy().reshape(-1, LENGTH+1)
     langs = table["lang"].to_pylist()
     assert rows.shape == (STEPS*BATCH, LENGTH+1)
     assert [langs.count(l) for l in ("es", "ca", "gl", "eu")] == [350000, 50000, 50000, 50000]
-    return rows, np.array([l == "es" for l in langs])
+    sources = table["source"].to_pylist()
+    assert sources.count("wiki") == 100000 and sources.count("web") == 400000
+    return rows, np.array([l == "es" for l in langs]), np.array([s == "wiki" for s in sources])
 
 
 def audit(net, steps):
@@ -129,7 +131,7 @@ def main():
         if dest.exists() and json.loads(dest.read_text()) != config:
             raise ValueError("Configuración incompatible")
         dest.write_text(json.dumps(config, indent=2))
-    rows, es = corpus(rank)
+    rows, es, wiki = corpus(rank)
     adam, muon = optimizers(net)
     ema = copy.deepcopy(net).requires_grad_(False) if rank == 0 else None
     start, elapsed = 0, 0.
@@ -160,7 +162,11 @@ def main():
         ids = torch.from_numpy(rows[sl].astype(np.int64)).cuda()
         alpha = args.alpha*min(1., frac/.6)
         a, b = (4/7)**alpha, 2**alpha
-        weights = torch.tensor(np.where(es[sl], a, b)/(.7*a+.3*b), device="cuda", dtype=torch.float32)
+        # La masa nominal de FineWiki sube del 20 al 45 % entre el 60 y el 85 %.
+        fraction = .20 + min(.25, max(0., frac-.60))
+        factor_source = np.where(wiki[sl], fraction/.20, (1-fraction)/.80)
+        weights = torch.tensor(factor_source*np.where(es[sl], a, b)/(.7*a+.3*b),
+                               device="cuda", dtype=torch.float32)
         net.zero_grad(set_to_none=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             loss = model(ids[:, :-1], labels=ids[:, 1:], row_weights=weights)
@@ -199,7 +205,7 @@ def main():
                 dist.barrier()
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v22" if args.doble_par else "bretema",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v23" if args.doble_par else "bretema",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))
