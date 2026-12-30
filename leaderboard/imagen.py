@@ -16,7 +16,7 @@ def dibujar(ruta, referencia, filas, pie):
     blanco, gris, linea = "#f4f4f6", "#aaadb8", "#32343e"
     podio = {1: "#f6ce77", 2: "#c5cfdf", 3: "#dfa17c"}
     alto = 248 + 92 * max(1, len(filas))
-    imagen = Image.new("RGB", (1200, alto + (76 if pie else 0)), "#191a20")
+    imagen = Image.new("RGB", (1200, alto + (44 if pie else 0)), "#191a20")
     lienzo = ImageDraw.Draw(imagen)
 
     def texto(x, y, valor, fuente, color=blanco, ancla="lm"):
@@ -48,9 +48,11 @@ def dibujar(ruta, referencia, filas, pie):
         color = gris if mejora == "0,00%" else "#79dfac" if mejora.startswith("+") else "#ff8c90"
         texto(1152, y, mejora, dato, color, "rm")
     if pie:
-        inicio = alto - 28
-        degradado = Image.linear_gradient("L").resize((1200, imagen.height - inicio))
-        imagen.paste("#090a10", (0, inicio, 1200, imagen.height), degradado)
+        # La última fila se desvanece antes del contador.
+        inicio = y + 24
+        degradado = Image.linear_gradient("L").resize((1200, 60))
+        imagen.paste("#090a10", (0, inicio - 60, 1200, inicio), degradado)
+        lienzo.rectangle((0, inicio, 1200, imagen.height), fill="#090a10")
         texto(600, inicio + 36, pie, etiqueta, gris, "mm")
         lienzo.line([(587, inicio + 68), (600, inicio + 78), (613, inicio + 68)], fill=gris, width=3)
     imagen.save(ruta)
@@ -61,7 +63,7 @@ def discord(envios, ruta):
     referencia = f"Referencia {base:.4f} BPB".replace(".", ",")
     filas = []
     tabla = clasificacion(envios)
-    for puesto, autor, d in tabla[:10]:
+    for puesto, autor, d in tabla[:11]:
         bpb = d["ponderado"]
         mejora = round((1 - bpb / base) * 100, 2)
         porcentaje = f"{mejora:+.2f}%".replace(".", ",") if mejora else "0,00%"
